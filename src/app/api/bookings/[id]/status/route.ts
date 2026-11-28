@@ -181,14 +181,12 @@ export async function PATCH(
   }
 
   // completed 전환 시 결제 금액 + 결제 완료 필수 (수익 누수 방지)
-  // amount 체크: 외부 현금 거래 후 무수수료 완료 차단
+  // amount 체크: 유료 예약만 payment_status 검증 (무료 서비스는 amount=0 허용)
   // payment_status 체크: 결제 미완료 예약에 커미션 발생 차단
   if (newStatus === 'completed') {
-    if (!booking.amount || Number(booking.amount) <= 0) {
-      return NextResponse.json({ error: 'Payment must be completed before marking booking as done' }, { status: 400 })
-    }
+    const bookingAmount = Number(booking.amount ?? 0)
     const paymentStatus = (booking as Record<string, unknown>).payment_status as string | null
-    if (paymentStatus !== 'paid') {
+    if (bookingAmount > 0 && paymentStatus !== 'paid') {
       return NextResponse.json({ error: 'Payment has not been confirmed for this booking' }, { status: 400 })
     }
   }
@@ -261,7 +259,14 @@ export async function PATCH(
         try {
           const { default: Stripe } = await import('stripe')
           const stripe = new Stripe(stripeKey, { apiVersion: '2025-07-30.basil' })
-          const amount = booking.amount ? Number(booking.amount) : 0
+          const displayAmount = booking.amount ? Number(booking.amount) : 0
+          const bookingCurrency = ((booking as any).currency as string | null | undefined) ?? 'KRW'
+          // Stripe requires amounts in smallest currency unit:
+          //   zero-decimal (KRW, JPY, ...): same as display amount
+          //   2-decimal (CNY, USD, ...): multiply by 100
+          const ZERO_DECIMAL_CURRENCIES = ['KRW', 'JPY', 'BIF', 'CLP', 'GNF', 'ISK', 'KMF', 'MGA', 'PYG', 'RWF', 'UGX', 'VND', 'VUV', 'XAF', 'XOF', 'XPF']
+          const isZeroDecimal = ZERO_DECIMAL_CURRENCIES.includes(bookingCurrency.toUpperCase())
+          const stripeAmount = isZeroDecimal ? Math.round(displayAmount) : Math.round(displayAmount * 100)
           // 호스트 취소: 전액 환불 / 사용자 취소: 24h+ 전 전액, 당일 50%
           let refundAmount: number | undefined
           if (isHost) {
@@ -271,7 +276,7 @@ export async function PATCH(
             const hoursUntil = (bookedAtMs - Date.now()) / 36e5
             refundAmount = hoursUntil >= 24
               ? undefined // 전액
-              : Math.round(amount * 0.5) // 50% 환불 (Stripe: 최소 통화 단위 기준)
+              : Math.round(stripeAmount * 0.5) // 50% 환불 (Stripe 최소 통화 단위 기준)
           }
           await stripe.refunds.create({
             payment_intent: paymentIntentId,

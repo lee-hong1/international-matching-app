@@ -100,6 +100,11 @@ export async function POST(
 
   // 유료 이벤트: 결제 주문 생성 후 토스 결제창으로 연결
   const orderId = `event_${eventId}_${user.id}_${Date.now()}`
+  const VALID_EVENT_CURRENCIES = ['KRW', 'JPY', 'CNY', 'USD']
+  const rawEventCurrency = (event.currency as string | null | undefined) ?? 'KRW'
+  const eventCurrency = VALID_EVENT_CURRENCIES.includes(rawEventCurrency.toUpperCase())
+    ? rawEventCurrency.toUpperCase()
+    : 'KRW'
 
   const { data: payment, error: paymentError } = await supabaseService
     .from('payments')
@@ -107,7 +112,7 @@ export async function POST(
       user_id: user.id,
       event_id: eventId,
       amount: event.fee_per_person,
-      currency: 'KRW',
+      currency: eventCurrency,
       payment_provider: 'toss',
       provider_order_id: orderId,
       payment_status: 'pending',
