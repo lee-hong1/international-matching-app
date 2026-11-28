@@ -135,14 +135,13 @@ export async function GET(req: NextRequest) {
   const now = new Date()
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString()
 
-  // ── 이번 달 커미션 합계 (PostgREST aggregate — 행 수 제한 없음) ──────────
-  const { data: monthlyAgg, error: monthErr } = await supabaseService
+  // ── 이번 달 커미션 합계 — 통화별 분리 (다국 호스트 혼합 방지) ───────────
+  const { data: monthlyRows, error: monthErr } = await supabaseService
     .from('booking_commissions')
-    .select('net_amount.sum()')
+    .select('currency, net_amount')
     .eq('host_id', user.id)
     .eq('status', 'settled')
     .gte('created_at', monthStart)
-    .maybeSingle()
 
   if (monthErr) {
     console.error('[commissions GET] monthly error:', monthErr.code)
@@ -161,14 +160,20 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Failed to fetch commission count' }, { status: 500 })
   }
 
-  // PostgREST aggregate returns { sum: value }
-  const monthly_net = Number((monthlyAgg as unknown as { sum?: number } | null)?.sum ?? 0)
+  // 통화별 합산 (KRW+JPY 혼합 방지)
+  const by_currency: Record<string, number> = {}
+  for (const row of monthlyRows ?? []) {
+    const cur = (row.currency ?? 'KRW').toUpperCase()
+    by_currency[cur] = Math.round((by_currency[cur] ?? 0) + Number(row.net_amount ?? 0))
+  }
+  // backward-compat: monthly_net = KRW amount (or 0 if no KRW commissions)
+  const monthly_net = by_currency['KRW'] ?? 0
 
   return NextResponse.json({
     data: {
-      monthly_net: Math.round(monthly_net),
+      monthly_net,
+      by_currency,
       total_completed: count ?? 0,
-      currency: 'KRW',
       month: monthStart.slice(0, 7),
     },
   })
