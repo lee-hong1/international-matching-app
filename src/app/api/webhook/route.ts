@@ -91,13 +91,18 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
     const endDate = new Date(startDate)
     endDate.setMonth(endDate.getMonth() + plan.duration_months)
 
-    // 사용자 구독 정보 생성 (멱등성: stripe_subscription_id UNIQUE → 중복 웹훅 재시도 무시)
+    // 사용자 구독 정보 생성 (멱등성: provider_payment_id UNIQUE → 중복 웹훅 재시도 무시)
+    // one-time payment 플로우(mode:'payment')에서 session.payment_intent는 PaymentIntent ID(pi_xxx)이며
+    // Stripe Subscription ID(sub_xxx)가 아니므로 stripe_subscription_id에 저장하면 안 됨.
+    // account/delete 시 stripe.subscriptions.cancel()이 pi_xxx를 넘겨 API 오류가 발생하므로 null로 저장.
+    const providerPaymentId = session.payment_intent as string | null
     const { error: subscriptionError } = await supabaseService
       .from('user_subscriptions')
       .insert({
         user_id: userId,
         plan_id: planId,
-        stripe_subscription_id: session.payment_intent as string,
+        stripe_subscription_id: null,
+        provider_payment_id: providerPaymentId,
         start_date: startDate.toISOString(),
         end_date: endDate.toISOString(),
         status: 'active',
@@ -108,7 +113,7 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
         // 중복 키 → 이미 처리된 웹훅, 정상 종료
         return
       }
-      console.error('Error creating subscription:', subscriptionError.code)
+      console.error('[webhook] handleCheckoutCompleted subscription insert error:', subscriptionError.code)
       return
     }
 
@@ -146,7 +151,7 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
       console.error('Error updating premium status:', profileError.code)
     }
 
-    console.log(`Subscription activated for user ${userId.substring(0, 8)}`)
+    // 개인정보 로그 금지: userId 로그 출력 안 함
   } catch (error) {
     console.error('Error handling checkout completion:', error)
   }
@@ -237,8 +242,6 @@ async function handleSubscriptionCreated(subscription: Stripe.Subscription) {
 }
 
 async function handleSubscriptionDeleted(subscription: Stripe.Subscription) {
-  console.log('Subscription deleted:', subscription.id)
-
   if (!stripe) return
 
   const customerId = subscription.customer as string
