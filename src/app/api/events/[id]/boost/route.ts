@@ -81,6 +81,9 @@ export async function POST(
   })
 
   if (insertError) {
+    if (insertError.code === '23505') {
+      return NextResponse.json({ error: 'Boost creation already in progress for this event' }, { status: 409 })
+    }
     return NextResponse.json({ error: 'Failed to create boost' }, { status: 500 })
   }
 

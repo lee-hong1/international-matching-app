@@ -17,6 +17,12 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Authentication required' }, { status: 401 })
   }
 
+  const rlUser = await checkRateLimit(`posts-get:user:${user.id}`, 'general')
+  if (!rlUser.allowed) {
+    const r = rateLimitResponse(rlUser.resetAt)
+    return NextResponse.json(r.body, { status: r.status, headers: r.headers })
+  }
+
   const VALID_POST_TYPES = ['feed', 'user', 'explore'] as const
   type PostType = typeof VALID_POST_TYPES[number]
 

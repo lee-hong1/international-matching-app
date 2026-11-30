@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser, supabaseService, isValidUuid, hasForbiddenContent } from '@src/lib/commerce'
 import { checkRateLimit, rateLimitResponse } from '@src/lib/ratelimit'
 import { detectExternalPlatform } from '@src/lib/chat-safety'
-import { isSuspended } from '@src/lib/suspended-check'
 
 const MAX_CONTENT_LENGTH = 2000
 
@@ -34,10 +33,6 @@ export async function POST(req: NextRequest) {
   if (!rlUser.allowed) {
     const r = rateLimitResponse(rlUser.resetAt)
     return NextResponse.json(r.body, { status: r.status, headers: r.headers })
-  }
-
-  if (await isSuspended(user.id)) {
-    return NextResponse.json({ error: 'Account suspended' }, { status: 403 })
   }
 
   // ── body 파싱 ──────────────────────────────────────────────────────────────
