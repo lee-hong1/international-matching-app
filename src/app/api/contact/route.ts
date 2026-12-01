@@ -5,6 +5,15 @@ import { supabaseService } from '@src/lib/commerce'
 const VALID_SUBJECTS = ['general', 'safety', 'billing', 'booking', 'account', 'gdpr']
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#x27;')
+}
+
 export async function POST(req: NextRequest) {
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
   // Stricter rate limit for unauthenticated contact submissions
@@ -40,7 +49,7 @@ export async function POST(req: NextRequest) {
   const { error } = await supabaseService
     .from('contact_requests')
     .insert({
-      name: name.trim().slice(0, 100),
+      name: escapeHtml(name.trim().slice(0, 100)),
       email: email.trim().toLowerCase(),
       subject: safeSubject,
       message: message.trim(),

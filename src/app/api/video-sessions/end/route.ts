@@ -10,6 +10,13 @@ import { checkRateLimit, rateLimitResponse } from '@src/lib/ratelimit'
  * Response: { sessionId, durationSeconds, billingMonth }
  */
 export async function POST(req: NextRequest) {
+  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
+  const rlIp = await checkRateLimit(`video-session-end:${ip}`, 'general')
+  if (!rlIp.allowed) {
+    const r = rateLimitResponse(rlIp.resetAt)
+    return NextResponse.json(r.body, { status: r.status, headers: r.headers })
+  }
+
   const user = await getAuthUser(req)
   if (!user) {
     return NextResponse.json({ error: 'Authentication required' }, { status: 401 })

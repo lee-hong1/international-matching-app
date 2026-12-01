@@ -99,7 +99,9 @@ export async function POST(
   }
 
   // 유료 이벤트: 결제 주문 생성 후 토스 결제창으로 연결
-  const orderId = `event_${eventId}_${user.id}_${Date.now()}`
+  // user.id는 PII이므로 orderId에 포함하지 않음 — 랜덤 hex로 대체
+  const { randomBytes } = await import('crypto')
+  const orderId = `event_${eventId}_${randomBytes(8).toString('hex')}`
   const VALID_EVENT_CURRENCIES = ['KRW', 'JPY', 'CNY', 'USD']
   const rawEventCurrency = (event.currency as string | null | undefined) ?? 'KRW'
   const eventCurrency = VALID_EVENT_CURRENCIES.includes(rawEventCurrency.toUpperCase())
