@@ -11,6 +11,18 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(r.body, { status: r.status, headers: r.headers })
   }
 
+  // 인증 필수: 비인증 사용자의 소셜 그래프 열거 차단 (GDPR — 교제 플랫폼 소셜 관계는 개인 정보)
+  const authUser = await getAuthUser(request)
+  if (!authUser) {
+    return NextResponse.json({ error: 'Authentication required' }, { status: 401 })
+  }
+
+  const rlGetUser = await checkRateLimit(`follows-get:user:${authUser.id}`, 'general')
+  if (!rlGetUser.allowed) {
+    const r = rateLimitResponse(rlGetUser.resetAt)
+    return NextResponse.json(r.body, { status: r.status, headers: r.headers })
+  }
+
   const { searchParams } = new URL(request.url)
   const userId = searchParams.get('userId')
   const type = searchParams.get('type') ?? 'followers'

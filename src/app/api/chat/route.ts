@@ -258,7 +258,7 @@ export async function GET(req: NextRequest) {
   // ── 커서 기반 페이지네이션 (최신순) ───────────────────────────────────
   let query = supabaseService
     .from('messages')
-    .select('id, sender_id, content, is_flagged, created_at')
+    .select('id, sender_id, content, created_at')
     .eq('room_id', room_id)
     .order('created_at', { ascending: false })
     .limit(50)

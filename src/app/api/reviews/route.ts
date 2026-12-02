@@ -16,9 +16,26 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(r.body, { status: r.status, headers: r.headers })
   }
 
+  // 인증 필수: 비인증 사용자의 reviewer_id 열거 차단 (GDPR 개인 활동 내역 보호)
+  const user = await getAuthUser(req)
+  if (!user) {
+    return NextResponse.json({ error: 'Authentication required' }, { status: 401 })
+  }
+
+  const rlUser = await checkRateLimit(`reviews-get:user:${user.id}`, 'general')
+  if (!rlUser.allowed) {
+    const ru = rateLimitResponse(rlUser.resetAt)
+    return NextResponse.json(ru.body, { status: ru.status, headers: ru.headers })
+  }
+
   const { searchParams } = new URL(req.url)
   const hostId = searchParams.get('host_id')
   const reviewerId = searchParams.get('reviewer_id')
+
+  // reviewer_id 조회는 본인만 허용 (타인의 리뷰 작성 이력 열거 차단)
+  if (reviewerId && reviewerId !== user.id) {
+    return NextResponse.json({ error: 'Forbidden: cannot view another user\'s review history' }, { status: 403 })
+  }
   const cursor = searchParams.get('cursor')
   const rawLimit = parseInt(searchParams.get('limit') ?? '20', 10)
   const limit = Math.min(Number.isFinite(rawLimit) && rawLimit > 0 ? rawLimit : 20, 50)
