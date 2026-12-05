@@ -39,12 +39,13 @@ export default function RootLayout({
           </AuthProvider>
         </LanguageProvider>
         {/* SW 등록 — 프로덕션 전용, 외부 스크립트 없이 inline */}
+        {/* JSON.stringify 뒤 HTML 엔티티 이스케이프: </script> 등으로 스크립트 탈출 방지 */}
         <script
           dangerouslySetInnerHTML={{
             __html: `
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function() {
-    var buildId = ${JSON.stringify(process.env.NEXT_PUBLIC_BUILD_ID ?? 'v1')};
+    var buildId = ${JSON.stringify(process.env.NEXT_PUBLIC_BUILD_ID ?? 'v1').replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026')};
     navigator.serviceWorker.register('/sw.js?v=' + buildId, { scope: '/' })
       .catch(function() {});
   });
