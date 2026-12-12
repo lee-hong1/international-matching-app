@@ -164,7 +164,7 @@ export async function POST(request: NextRequest) {
 
     if (payUpdateErr) {
       // Toss 결제 성공 후 DB 업데이트 실패 → 수동 조정 필요. 상태를 reconcile_needed로 표시
-      console.error('[payments/confirm] payment record update failed — Toss already charged, needs reconciliation. code:', payUpdateErr.code, 'payment_id:', paymentRecord.id, 'paymentKey:', paymentKey.substring(0, 12))
+      console.error('[payments/confirm] payment record update failed — Toss already charged, needs reconciliation. code:', payUpdateErr.code, 'payment_id:', paymentRecord.id)
       void supabaseService.from('payments').update({ payment_status: 'reconcile_needed' }).eq('id', paymentRecord.id)
       return NextResponse.json({ error: 'Failed to record payment completion' }, { status: 500 })
     }
