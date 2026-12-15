@@ -396,8 +396,8 @@ class EmailService {
 
   // 이메일 수신 설정 업데이트
   async updateEmailPreferences(userId: string, preferences: {
-    match_notifications: boolean
-    message_notifications: boolean
+    match_notifications?: boolean
+    message_notifications?: boolean
     newsletter: boolean
     promotional: boolean
   }): Promise<boolean> {
@@ -435,7 +435,7 @@ class EmailService {
         return false
       }
 
-      const updates = type === 'all' 
+      const updates: { match_notifications?: boolean; message_notifications?: boolean; newsletter: boolean; promotional: boolean } = type === 'all' 
         ? {
             match_notifications: false,
             message_notifications: false,

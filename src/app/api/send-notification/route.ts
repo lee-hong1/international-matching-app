@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
             title: payload.title,
             body: payload.body
           },
-          data: payload.data ? JSON.stringify(payload.data) : undefined,
+          data: payload.data ? Object.fromEntries(Object.entries(payload.data).map(([k, v]) => [k, String(v)])) : undefined,
           webpush: tokenData.device_type === 'web' ? {
             notification: {
               title: payload.title,

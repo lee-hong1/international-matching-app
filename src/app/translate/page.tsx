@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/lib/supabase'
+import ShareAppLink from '@/components/ShareAppLink'
 import { StabilityGate, TranslationCache, frameDifference } from '@/lib/camera-translate'
 
 const LANGS = [
@@ -269,9 +270,10 @@ export default function TranslatePage() {
             {LANGS.map(l => <option key={l.bcp} value={l.bcp}>{l.name}</option>)}
           </select>
         </label>
+        <ShareAppLink className="px-3 py-2 rounded-full bg-gray-700 text-sm" />
         <button
           onClick={() => (listening ? stopListening() : void startListening())}
-          className={`ml-auto px-4 py-2 rounded-full text-sm font-medium ${listening ? 'bg-red-600' : 'bg-purple-600'}`}
+          className={`px-4 py-2 rounded-full text-sm font-medium ${listening ? 'bg-red-600' : 'bg-purple-600'}`}
         >
           {listening ? '음성 번역 끄기' : '음성 번역 켜기'}
         </button>
