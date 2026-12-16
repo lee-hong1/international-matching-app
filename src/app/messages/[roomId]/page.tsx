@@ -1,14 +1,13 @@
 'use client'
 
-import React, { useState, useEffect, useRef, use } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import { useRouter } from 'next/navigation'
 import { chatService, Message, ChatRoom } from '@/lib/chat'
 import Image from 'next/image'
 import { RealtimeChannel } from '@supabase/supabase-js'
 
-export default function ChatPage({ params: paramsPromise }: { params: Promise<{ roomId: string }> }) {
-  const params = use(paramsPromise)
+export default function ChatPage({ params }: { params: { roomId: string } }) {
   const { user, loading } = useAuth()
   const router = useRouter()
   const [messages, setMessages] = useState<Message[]>([])

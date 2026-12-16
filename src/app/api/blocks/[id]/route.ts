@@ -4,7 +4,7 @@ import { reportingService } from '@/lib/reporting'
 // 사용자 차단 해제
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: { id: string } }
 ) {
   try {
     const { searchParams } = new URL(req.url)
@@ -17,7 +17,7 @@ export async function DELETE(
       )
     }
 
-    const success = await reportingService.unblockUser(blockerId, (await params).id)
+    const success = await reportingService.unblockUser(blockerId, params.id)
     
     if (!success) {
       return NextResponse.json(

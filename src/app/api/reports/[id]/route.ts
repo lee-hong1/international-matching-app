@@ -4,7 +4,7 @@ import { reportingService } from '@/lib/reporting'
 // 신고 처리
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: { id: string } }
 ) {
   try {
     const { status, resolutionNotes, adminId } = await req.json()
@@ -17,7 +17,7 @@ export async function PATCH(
     }
 
     const success = await reportingService.processReport(
-      (await params).id,
+      params.id,
       status,
       resolutionNotes,
       adminId

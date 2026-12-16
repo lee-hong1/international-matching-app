@@ -55,7 +55,7 @@ export default function ReportModal({
   contentId,
   contentType = 'profile'
 }: ReportModalProps) {
-  const [selectedType, setSelectedType] = useState<ReportData['report_type'] | ''>('')
+  const [selectedType, setSelectedType] = useState<ReportData['report_type']>('')
   const [description, setDescription] = useState('')
   const [evidence, setEvidence] = useState<string[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -77,7 +77,7 @@ export default function ReportModal({
         reporter_id: reporterId,
         reported_user_id: reportedUserId,
         reported_content_id: contentId,
-        report_type: selectedType as ReportData['report_type'],
+        report_type: selectedType,
         category: contentType,
         description: description.trim(),
         evidence: evidence.filter(e => e.trim())

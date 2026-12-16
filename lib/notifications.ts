@@ -265,7 +265,7 @@ class NotificationService {
         tag: 'globalmatch',
         renotify: false,
         ...options
-      } as NotificationOptions)
+      })
     }
 
     return null

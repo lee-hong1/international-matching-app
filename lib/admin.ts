@@ -199,7 +199,7 @@ export const adminService = {
     }
 
     return {
-      reports: (reports || []) as unknown as ReportManagement[],
+      reports: reports || [],
       total: count || 0
     }
   },

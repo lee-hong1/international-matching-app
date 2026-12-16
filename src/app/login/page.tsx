@@ -21,7 +21,7 @@ export default function LoginPage() {
       const { user, error } = await authService.signIn({ email, password })
       
       if (error) {
-        setError((error as { message?: string }).message || '로그인에 실패했습니다.')
+        setError(error.message || '로그인에 실패했습니다.')
       } else if (user) {
         router.push('/dashboard')
       }
@@ -37,7 +37,7 @@ export default function LoginPage() {
     try {
       const { error } = await authService.signInWithProvider(provider)
       if (error) {
-        setError((error as { message?: string }).message || '소셜 로그인에 실패했습니다.')
+        setError(error.message || '소셜 로그인에 실패했습니다.')
       }
     } catch (err) {
       setError('소셜 로그인 중 오류가 발생했습니다.')

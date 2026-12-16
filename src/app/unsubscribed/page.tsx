@@ -1,10 +1,9 @@
 'use client'
 
-import React, { Suspense } from 'react'
+import React from 'react'
 import { useSearchParams } from 'next/navigation'
-import Link from 'next/link'
 
-function UnsubscribedContent() {
+export default function UnsubscribedPage() {
   const searchParams = useSearchParams()
   const success = searchParams.get('success') === 'true'
 
@@ -40,12 +39,12 @@ function UnsubscribedContent() {
         )}
         
         <div className="space-y-3">
-          <Link
+          <a
             href="/"
             className="block w-full px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 transition-colors"
           >
             홈으로 돌아가기
-          </Link>
+          </a>
           
           {!success && (
             <a
@@ -70,12 +69,5 @@ function UnsubscribedContent() {
         </div>
       </div>
     </div>
-  )
-}
-export default function UnsubscribedPage() {
-  return (
-    <Suspense fallback={null}>
-      <UnsubscribedContent />
-    </Suspense>
   )
 }

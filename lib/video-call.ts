@@ -359,7 +359,7 @@ class VideoCallService {
   // 화면 공유 시작
   async startScreenShare() {
     try {
-      const screenTrack = await AgoraRTC.createScreenVideoTrack({}, 'disable')
+      const screenTrack = await AgoraRTC.createScreenVideoTrack()
       
       // 기존 비디오 트랙 교체
       if (this.localVideoTrack) {
@@ -367,7 +367,7 @@ class VideoCallService {
         this.localVideoTrack.close()
       }
 
-      this.localVideoTrack = screenTrack as unknown as ICameraVideoTrack
+      this.localVideoTrack = screenTrack
       await this.client?.publish(screenTrack)
 
       return screenTrack

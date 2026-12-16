@@ -89,7 +89,7 @@ export default function AdminUsersPage() {
   const handleSuspendUser = async (userId: string, suspend: boolean, reason?: string) => {
     try {
       if (suspend && !reason) {
-        reason = prompt('정지 사유를 입력하세요:') ?? undefined
+        reason = prompt('정지 사유를 입력하세요:')
         if (!reason) return
       }
 
