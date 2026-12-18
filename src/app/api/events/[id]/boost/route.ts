@@ -70,6 +70,24 @@ export async function POST(
     return NextResponse.json({ error: 'Active boost already exists', expiresAt: activeBoost.expires_at }, { status: 409 })
   }
 
+  // 최근 1시간 내 미결제(pending) boost 중복 방지 — 스팸 누적 차단
+  const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString()
+  const { data: pendingBoost } = await supabaseService
+    .from('event_boosts')
+    .select('id, toss_order_id')
+    .eq('event_id', eventId)
+    .eq('host_id', user.id)
+    .eq('status', 'pending')
+    .gte('created_at', oneHourAgo)
+    .maybeSingle()
+
+  if (pendingBoost) {
+    return NextResponse.json(
+      { error: 'Pending boost exists', orderId: pendingBoost.toss_order_id, amount: BOOST_AMOUNT },
+      { status: 409 },
+    )
+  }
+
   const tossOrderId = `boost-${eventId}-${Date.now()}`
 
   const { error: insertError } = await supabaseService.from('event_boosts').insert({
