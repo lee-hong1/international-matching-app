@@ -31,7 +31,7 @@ async function getFirebaseMessaging() {
     }
     return getMessaging()
   } catch (error) {
-    console.error('Firebase Admin initialization error:', error)
+    console.error('Firebase Admin initialization error:', (error as Error).message)
     return null
   }
 }

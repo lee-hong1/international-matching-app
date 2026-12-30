@@ -153,7 +153,7 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
 
     // 개인정보 로그 금지: userId 로그 출력 안 함
   } catch (error) {
-    console.error('Error handling checkout completion:', error)
+    console.error('Error handling checkout completion:', (error as Error).message)
   }
 }
 

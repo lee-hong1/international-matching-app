@@ -58,7 +58,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ skipped: true, reason: 'email_not_found' })
   }
 
-  const lang = profile.preferred_lang ?? 'ko'
+  const ALLOWED_LANGS = ['ko', 'en', 'ja', 'zh', 'vi', 'th', 'es', 'id', 'pt']
+  const lang = ALLOWED_LANGS.includes(profile.preferred_lang) ? profile.preferred_lang : 'ko'
   const subjects: Record<string, string> = {
     ko: '[GlobalMatch] 계정 임시 정지 안내',
     en: '[GlobalMatch] Account Suspension Notice',
