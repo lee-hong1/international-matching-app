@@ -29,6 +29,8 @@
 
 | 날짜 | 주제 | 문서 ID |
 |------|------|---------|
+| 2026-12-30 | 모션_국제 매칭 플랫폼 마이크로 인터랙션 & 전환 애니메이션 | `1ZKFSQ8RK5fLIitgGOykEEKBBzO5eA6e1BNaFEfTOPdo` |
+| 2026-12-29 | UI-UX_국제 매칭 플랫폼 모바일 온보딩 플로우 개선 | `1uorUBdy4PASthWMaVMKOZdBPM33I12vFiUlAkylT-Vw` |
 | 2026-12-21 | Figma_컴포넌트 시스템 설계 & Auto Layout 실습 | `1vWyL5NrGQlawh0-7wlOuluzE6ypkPz8mtnbCsDwj93o` |
 | 2026-12-20 | 모션_After Effects 키프레임 애니메이션 & 모션 그래픽 실습 | `1gjLx099EZXxAoNGS0Oi-VbGU0BbkTfZsVzKUS7Wt34g` |
 | 2026-12-19 | UI-UX_AI맥락인지-UX와-목적있는모션-국제매칭앱-적용전략 | `1XvhOuZATRQ_SUVY5AcSnJWtYHXCvws2dABvX0OkqQwM` |
@@ -120,6 +122,12 @@ fbebc83 fix: 3 security hardening patches (Cycle 13 audit)
 
 ### Cycle 19
 - `paymentKey` 에러 로그에서 제거 (개인정보 보호)
+
+### 2026-12-30 사이클
+- `webhook/route.ts`: `handleCheckoutCompleted` catch 블록 `error` 전체 → `(error as Error).message` (민감 정보 노출 방지)
+- `send-notification/route.ts`: Firebase Admin 초기화 오류에서 `private_key` 등 민감 필드 노출 방지
+- `suspension-notification/route.ts`: `profile.preferred_lang`을 HTML 속성에 직접 삽입 → ALLOWED_LANGS 화이트리스트 (XSS 방지)
+- 커밋: `f8ece37` fix: prevent sensitive data exposure in error logs
 
 ### 2026-12-17 사이클
 - boost 만료 호출 엔드포인트 누락 → `src/app/api/admin/expire-boosts/route.ts` 생성
