@@ -29,6 +29,7 @@
 
 | 날짜 | 주제 | 문서 ID |
 |------|------|---------|
+| 2026-12-31 | Figma_Variables & Design Tokens 고급 시스템 — 국제 매칭 플랫폼 적용 전략 | `1r_FO0in5I5z6BdAB7Jmr-WQp20TAt5nLI5h4vT079Ug` |
 | 2026-12-30 | 모션_국제 매칭 플랫폼 마이크로 인터랙션 & 전환 애니메이션 | `1ZKFSQ8RK5fLIitgGOykEEKBBzO5eA6e1BNaFEfTOPdo` |
 | 2026-12-29 | UI-UX_국제 매칭 플랫폼 모바일 온보딩 플로우 개선 | `1uorUBdy4PASthWMaVMKOZdBPM33I12vFiUlAkylT-Vw` |
 | 2026-12-21 | Figma_컴포넌트 시스템 설계 & Auto Layout 실습 | `1vWyL5NrGQlawh0-7wlOuluzE6ypkPz8mtnbCsDwj93o` |
